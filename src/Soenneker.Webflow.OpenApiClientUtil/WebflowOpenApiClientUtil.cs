@@ -18,9 +18,10 @@ public sealed class WebflowOpenApiClientUtil : IWebflowOpenApiClientUtil
 
     public WebflowOpenApiClientUtil(IWebflowOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<WebflowOpenApiClient>(async token =>
+        _client = new AsyncSingleton<WebflowOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IWebflowOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
