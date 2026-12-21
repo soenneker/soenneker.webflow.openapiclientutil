@@ -14,6 +14,7 @@ namespace Soenneker.Webflow.OpenApiClientUtil;
 /// <inheritdoc cref="IWebflowOpenApiClientUtil" />
 public sealed class WebflowOpenApiClientUtil : IWebflowOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<WebflowOpenApiClient> _client;
 
     public WebflowOpenApiClientUtil(IWebflowOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class WebflowOpenApiClientUtil : IWebflowOpenApiClientUtil
             var clientProvider = (IWebflowOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new WebflowOpenApiClient(requestAdapter);
         });
